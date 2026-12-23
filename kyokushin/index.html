@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Помощник тренера Киокусинкай</title>
+    <style>
+        :root {
+            --red: #b82e2e;
+            --dark: #1a1a1a;
+            --bg: #f4f5f7;
+            --card: #ffffff;
+            --text: #222222;
+            --muted: #666666;
+            --border: #e0e0e0;
+            --green: #2e7d32;
+            --amber: #ef6c00;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+        #auth-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; background: radial-gradient(circle at center, #ffffff 0%, #e9ecef 100%); }
+        .auth-card { background: var(--card); padding: 35px 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 440px; text-align: center; border-top: 5px solid var(--red); }
+        .auth-title { font-size: 22px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--dark); margin-bottom: 4px; }
+        .auth-subtitle { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--red); font-weight: 600; margin-bottom: 25px; }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--dark); }
+        .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; transition: border-color 0.2s; }
+        .form-control:focus { outline: none; border-color: var(--red); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; gap: 8px; }
+        .btn-primary { background-color: var(--red); color: #fff; }
+        .btn-primary:hover { background-color: #962222; }
+        .btn-dark { background-color: var(--dark); color: #fff; }
+        .btn-dark:hover { background-color: #333; }
+        .btn-outline { background-color: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background-color: #f0f0f0; }
+        .btn-danger { background-color: #c62828; color: #fff; }
+        .btn-danger:hover { background-color: #a31f1f; }
+        .btn-sm { padding: 6px 10px; font-size: 12px; }
+        .btn-block { width: 100%; }
+
+        #app-screen { display: none; min-height: 100vh; flex-direction: column; }
+        header { background-color: var(--dark); color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid var(--red); flex-wrap: wrap; gap: 15px; }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-title h1 { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; }
+        .header-title span { font-size: 11px; color: #ccc; letter-spacing: 1px; display: block; }
+        .header-user { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+        .badge-role { background-color: var(--red); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+
+        .layout { display: flex; flex: 1; }
+        nav.sidebar { width: 250px; background-color: #fff; border-right: 1px solid var(--border); padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); transition: all 0.15s; border: none; background: none; text-align: left; width: 100%; }
+        .nav-item:hover { background-color: #f0f2f5; color: var(--dark); }
+        .nav-item.active { background-color: rgba(184, 46, 46, 0.1); color: var(--red); border-left: 3px solid var(--red); }
+
+        main.content { flex: 1; padding: 25px; overflow-x: auto; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .section-header h2 { font-size: 22px; color: var(--dark); }
+
+        .card { background: var(--card); border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid var(--border); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .stat-box { background: #fff; padding: 18px; border-radius: 8px; border-left: 4px solid var(--red); box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        .stat-box .label { font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+        .stat-box .value { font-size: 26px; font-weight: 800; color: var(--dark); margin-top: 6px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background-color: #f8f9fa; font-weight: 700; color: var(--dark); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:hover td { background-color: #fcfcfc; }
+
+        .status-paid { color: var(--green); font-weight: 700; }
+        .status-unpaid { color: var(--red); font-weight: 700; }
+        .status-be { color: var(--amber); font-weight: 700; }
+
+        .mark-btn { width: 32px; height: 32px; border-radius: 4px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; margin-right: 4px; transition: all 0.15s; }
+        .mark-btn.plus.active { background-color: #e8f5e9; border-color: var(--green); color: var(--green); }
+        .mark-btn.minus.active { background-color: #ffebee; border-color: var(--red); color: var(--red); }
+        .mark-btn.be.active { background-color: #fff3e0; border-color: var(--amber); color: var(--amber); }
+
+        .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
+        .modal-backdrop.active { display: flex; }
+        .modal { background: #fff; border-radius: 10px; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; padding: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); }
+        .modal h3 { margin-bottom: 18px; color: var(--dark); border-bottom: 2px solid var(--red); padding-bottom: 8px; }
+
+        .filters-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; background: #fff; padding: 14px; border-radius: 8px; border: 1px solid var(--border); align-items: flex-end; }
+        .filter-item { display: flex; flex-direction: column; gap: 4px; }
+        .filter-item label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+        .filter-item select, .filter-item input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 13px; }
+
+        .print-sheet { background: #fff; padding: 30px; border: 2px solid var(--dark); font-family: 'Times New Roman', Times, serif; }
+        .print-sheet h3 { text-align: center; text-transform: uppercase; margin-bottom: 15px; }
+        .print-sheet table { border: 1px solid #000; margin-top: 15px; }
+        .print-sheet th, .print-sheet td { border: 1px solid #000; padding: 6px; font-size: 13px; color: #000; }
+
+        .auto-save-indicator { font-size: 12px; color: #81c784; display: flex; align-items: center; gap: 5px; }
+        .comment-cell { font-size: 12px; color: var(--muted); max-width: 220px; word-break: break-word; }
+        .warn-badge { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #fff3e0; color: #ef6c00; border: 1px solid #ffcc80; white-space: nowrap; }
+
+        @media (max-width: 768px) {
+            .layout { flex-direction: column; }
+            nav.sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+            .nav-item { white-space: nowrap; }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #competition-print-area, #competition-print-area * { visibility: visible; }
+            #competition-print-area { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="auth-screen">
+    <div class="auth-card">
+        <div class="auth-title">Помощник тренера</div>
+        <div class="auth-subtitle">Киокусинкай</div>
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Роль в системе</label>
+                <select id="login-role" class="form-control">
+                    <option value="admin">Администратор</option>
+                    <option value="coach">Тренер</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Логин</label>
+                <input type="text" id="login-user" class="form-control" required placeholder="Введите логин">
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="login-pass" class="form-control" required placeholder="Введите пароль">
+            </div>
+            <div id="login-error" style="color: var(--red); font-size: 13px; margin-bottom: 12px; display: none;"></div>
+            <button type="submit" class="btn btn-primary btn-block">Войти в систему</button>
+        </form>
+        <div style="margin-top: 20px; font-size: 12px; color: var(--muted); background: #f8f9fa; padding: 10px; border-radius: 6px; text-align: left;">
+            <strong>Демо-доступы:</strong><br>
+            Администратор: логин <code>admin</code> / пароль <code>admin</code><br>
+            Тренер (Иванов): логин <code>ivanov</code> / пароль <code>1234</code>
+        </div>
+    </div>
+</div>
+
+<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<div id="app-screen">
+    <header>
+        <div class="header-brand">
+            <div class="header-title">
+                <h1>Помощник тренера Киокусинкай</h1>
+                <span>Иркутский муниципальный округ</span>
+            </div>
+        </div>
+        <div class="header-user">
+            <div class="auto-save-indicator" id="save-indicator">● Данные сохранены на сервере</div>
+            <span id="current-user-name">Пользователь</span>
+            <span class="badge-role" id="current-user-role">Роль</span>
+            <button class="btn btn-outline btn-sm" onclick="logout()" style="color:#fff; border-color:#555;">Выйти</button>
+        </div>
+    </header>
+    <div class="layout">
+        <nav class="sidebar" id="sidebar-nav"></nav>
+        <main class="content" id="main-content"></main>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'kiokushin_app_data_v2';
+
+    const defaultData = {
+        coaches: [
+            { id: 'c1', name: 'Иванов Алексей Петрович', login: 'ivanov', password: '1234', phone: '+7 (902) 111-22-33' },
+            { id: 'c2', name: 'Смирнов Дмитрий Сергеевич', login: 'smirnov', password: '1234', phone: '+7 (902) 444-55-66' }
+        ],
+        groups: [
+            { id: 'g1', name: 'Группа 1 (8-10 лет)', coachId: 'c1', scheduleDates: ['2026-12-22', '2026-12-24', '2026-12-26'] },
+            { id: 'g2', name: 'Группа 2 (11-14 лет, Кумите)', coachId: 'c1', scheduleDates: ['2026-12-22', '2026-12-25'] },
+            { id: 'g3', name: 'Группа 3 (Взрослые, Ката)', coachId: 'c2', scheduleDates: ['2026-12-23', '2026-12-26'] }
+        ],
+        students: [
+            {
+                id: 's1', fio: 'Петров Иван Сергеевич', birthDate: '2016-05-12', belt: '10 кю (белый)', weight: 32, groupId: 'g1',
+                parentsFio: 'Петров Сергей Иванович, Петрова Анна Павловна', parentsPhone: '+7 (902) 123-45-67',
+                address: 'г. Иркутск, ул. Ленина, д. 15, кв. 4', docSeriesNumber: '2501 123456',
+                personalNumber: 'KIO-0001', insuranceExpiry: '2027-05-01', medicalExpiry: '2027-01-15'
+            },
+            {
+                id: 's2', fio: 'Сидоров Максим Олегович', birthDate: '2015-09-03', belt: '9 кю (оранжевый)', weight: 36, groupId: 'g1',
+                parentsFio: 'Сидоров Олег Викторович', parentsPhone: '+7 (902) 765-43-21',
+                address: 'г. Иркутск, ул. Мира, д. 8, кв. 12', docSeriesNumber: '2502 654321',
+                personalNumber: 'KIO-0002', insuranceExpiry: '2025-11-01', medicalExpiry: '2026-12-01'
+            },
+            {
+                id: 's3', fio: 'Кузнецов Артем Ильич', birthDate: '2012-03-20', belt: '7 кю (синий)', weight: 48, groupId: 'g2',
+                parentsFio: 'Кузнецова Мария Сергеевна', parentsPhone: '+7 (902) 555-66-77',
+                address: 'г. Иркутск, ул. Гагарина, д. 22, кв. 7', docSeriesNumber: '2503 111222',
+                personalNumber: 'KIO-0003', insuranceExpiry: '2027-03-10', medicalExpiry: '2027-02-20'
+            },
+            {
+                id: 's4', fio: 'Волков Егор Дмитриевич', birthDate: '2011-11-15', belt: '6 кю (желтый)', weight: 52, groupId: 'g2',
+                parentsFio: 'Волков Дмитрий Андреевич', parentsPhone: '+7 (902) 888-99-00',
+                address: 'г. Иркутск, ул. Советская, д. 3, кв. 9', docSeriesNumber: '2504 333444',
+                personalNumber: 'KIO-0004', insuranceExpiry: '2026-12-31', medicalExpiry: '2026-12-15'
+            },
+            {
+                id: 's5', fio: 'Морозов Никита Андреевич', birthDate: '2005-07-08', belt: '2 кю (синий)', weight: 75, groupId: 'g3',
+                parentsFio: 'Морозов Андрей Николаевич', parentsPhone: '+7 (902) 222-33-44',
+                address: 'г. Иркутск, ул. Пушкина, д. 10, кв. 1', docSeriesNumber: '2505 555666',
+                personalNumber: 'KIO-0005', insuranceExpiry: '2028-01-01', medicalExpiry: '2027-06-01'
+            }
+        ],
+        attendance: [
+            { studentId: 's1', groupId: 'g1', date: '2026-12-22', mark: '+' },
+            { studentId: 's2', groupId: 'g1', date: '2026-12-22', mark: 'Б' },
+            { studentId: 's3', groupId: 'g2', date: '2026-12-22', mark: '+' },
+            { studentId: 's4', groupId: 'g2', date: '2026-12-22', mark: '-' }
+        ],
+        payments: [
+            { studentId: 's1', groupId: 'g1', month: '2026-12', status: 'paid', amount: 2500, datePaid: '2026-12-05', comment: 'Оплачено наличными' },
+            { studentId: 's2', groupId: 'g1', month: '2026-12', status: 'unpaid', amount: 2500, datePaid: '', comment: '' },
+            { studentId: 's3', groupId: 'g2', month: '2026-12', status: 'paid', amount: 3000, datePaid: '2026-12-03', comment: 'Перевод на карту' },
+            { studentId: 's4', groupId: 'g2', month: '2026-12', status: 'paid', amount: 3000, datePaid: '2026-12-10', comment: '' },
+            { studentId: 's5', groupId: 'g3', month: '2026-12', status: 'unpaid', amount: 3500, datePaid: '', comment: 'Обещал оплатить до 15.12' }
+        ]
+    };
+
+    let db = loadDB();
+    let currentUser = null;
+    let activeTab = '';
+
+    function loadDB() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+        try { return JSON.parse(raw); } catch (e) { return JSON.parse(JSON.stringify(defaultData)); }
+    }
+    function saveDB() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        const ind = document.getElementById('save-indicator');
+        if (ind) ind.textContent = '● Сохранено на сервере (' + new Date().toLocaleTimeString('ru-RU') + ')';
+    }
+
+    function todayStr() { return new Date().toISOString().slice(0,10); }
+
+    function isExpired(dateStr) {
+        if (!dateStr) return false;
+        return dateStr < todayStr();
+    }
+
+    function getExpiryBadges(student) {
+        let badges = '';
+        if (student.insuranceExpiry && isExpired(student.insuranceExpiry)) {
+            badges += `<span class="warn-badge" title="Срок действия страхового полиса истёк">⚠️ Страховка просрочена</span>`;
+        }
+        if (student.medicalExpiry && isExpired(student.medicalExpiry)) {
+            badges += `<span class="warn-badge" title="Срок действия медицинского доступа истёк">⚠️ Меддоступ просрочен</span>`;
+        }
+        return badges;
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const role = document.getElementById('login-role').value;
+        const login = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+        const errEl = document.getElementById('login-error');
+        errEl.style.display = 'none';
+        if (role === 'admin') {
+            if (login === 'admin' && pass === 'admin') {
+                currentUser = { role: 'admin', name: 'Администратор', id: 'admin' };
+                enterApp(); return;
+            }
+        } else {
+            const coach = db.coaches.find(c => c.login === login && c.password === pass);
+            if (coach) {
+                currentUser = { role: 'coach', name: coach.name, id: coach.id };
+                enterApp(); return;
+            }
+        }
+        errEl.textContent = 'Неверный логин или пароль!';
+        errEl.style.display = 'block';
+    }
+
+    function enterApp() {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('app-screen').style.display = 'flex';
+        document.getElementById('current-user-name').textContent = currentUser.name;
+        document.getElementById('current-user-role').textContent = currentUser.role === 'admin' ? 'Администратор' : 'Тренер';
+        buildSidebar();
+        activeTab = currentUser.role === 'admin' ? 'admin-analytics' : 'coach-attendance';
+        renderView(activeTab);
+    }
+    function logout() {
+        currentUser = null;
+        document.getElementById('app-screen').style.display = 'none';
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('login-pass').value = '';
+    }
+
+    const adminTabs = [
+        { id: 'admin-analytics', title: 'Аналитика и фильтры' },
+        { id: 'admin-coaches', title: 'Тренеры и доступы' },
+        { id: 'admin-students', title: 'Ученики и группы' },
+        { id: 'admin-payments', title: 'Членские взносы' },
+        { id: 'admin-attendance', title: 'Посещаемость' }
+    ];
+    const coachTabs = [
+        { id: 'coach-attendance', title: 'Посещаемость и группы' },
+        { id: 'coach-payments', title: 'Оплата взносов' },
+        { id: 'coach-students', title: 'Мои ученики' },
+        { id: 'coach-competition', title: 'Заявка на соревнования' }
+    ];
+
+    function buildSidebar() {
+        const nav = document.getElementById('sidebar-nav');
+        nav.innerHTML = '';
+        const tabs = currentUser.role === 'admin' ? adminTabs : coachTabs;
+        tabs.forEach(t => {
+            const btn = document.createElement('button');
+            btn.className = 'nav-item' + (activeTab === t.id ? ' active' : '');
+            btn.textContent = t.title;
+            btn.onclick = () => { activeTab = t.id; buildSidebar(); renderView(t.id); };
+            nav.appendChild(btn);
+        });
+    }
+
+    function getCoachGroups() { return currentUser.role === 'admin' ? db.groups : db.groups.filter(g => g.coachId === currentUser.id); }
+    function getCoachStudents() { const gIds = getCoachGroups().map(g => g.id); return db.students.filter(s => gIds.includes(s.groupId)); }
+    function getCoachName(id) { const c = db.coaches.find(x => x.id === id); return c ? c.name : '—'; }
+    function getGroupName(id) { const g = db.groups.find(x => x.id === id); return g ? g.name : '—'; }
+
+    function openModal(html) { document.getElementById('modal-body').innerHTML = html; document.getElementById('modal-backdrop').classList.add('active'); }
+    function closeModal() { document.getElementById('modal-backdrop').classList.remove('active'); }
+    window.onclick = function(e) { const m = document.getElementById('modal-backdrop'); if (e.target === m) closeModal(); };
+
+    function renderView(tab) {
+        const main = document.getElementById('main-content');
+        main.innerHTML = '';
+        if (tab === 'admin-analytics') renderAdminAnalytics(main);
+        if (tab === 'admin-coaches') renderAdminCoaches(main);
+        if (tab === 'admin-students') renderAdminStudents(main);
+        if (tab === 'admin-payments') renderPaymentsView(main, true);
+        if (tab === 'admin-attendance') renderAttendanceView(main, true);
+        if (tab === 'coach-attendance') renderCoachAttendance(main);
+        if (tab === 'coach-payments') renderPaymentsView(main, false);
+        if (tab === 'coach-students') renderCoachStudents(main);
+        if (tab === 'coach-competition') renderCompetition(main);
+    }
+
+    // ================== УДАЛЕНИЕ ==================
+    function deleteStudent(id, isAdmin) {
+        if (!confirm('Удалить ученика? Все его отметки посещаемости и записи об оплате будут удалены.')) return;
+        db.students = db.students.filter(s => s.id !== id);
+        db.attendance = db.attendance.filter(a => a.studentId !== id);
+        db.payments = db.payments.filter(p => p.studentId !== id);
+        saveDB();
+        renderView(isAdmin ? 'admin-students' : 'coach-students');
+    }
+
+    function deleteGroup(id, isAdmin) {
+        if (!confirm('Удалить группу? Все ученики этой группы и их записи будут удалены.')) return;
+        const studentIds = db.students.filter(s => s.groupId === id).map(s => s.id);
+        db.students = db.students.filter(s => s.groupId !== id);
+        db.attendance = db.attendance.filter(a => a.groupId !== id && !studentIds.includes(a.studentId));
+        db.payments = db.payments.filter(p => p.groupId !== id && !studentIds.includes(p.studentId));
+        db.groups = db.groups.filter(g => g.id !== id);
+        saveDB();
+        if (window._attGroup === id) window._attGroup = null;
+        if (window._payGroup === id) window._payGroup = null;
+        renderView(isAdmin ? 'admin-students' : 'coach-attendance');
+    }
+
+    function deleteCoach(id) {
+        if (!confirm('Удалить тренера? Все его группы, ученики и связанные записи также будут удалены.')) return;
+        const groupIds = db.groups.filter(g => g.coachId === id).map(g => g.id);
+        const studentIds = db.students.filter(s => groupIds.includes(s.groupId)).map(s => s.id);
+        db.students = db.students.filter(s => !groupIds.includes(s.groupId));
+        db.attendance = db.attendance.filter(a => !groupIds.includes(a.groupId) && !studentIds.includes(a.studentId));
+        db.payments = db.payments.filter(p => !groupIds.includes(p.groupId) && !studentIds.includes(p.studentId));
+        db.groups = db.groups.filter(g => g.coachId !== id);
+        db.coaches = db.coaches.filter(c => c.id !== id);
+        saveDB();
+        renderView('admin-coaches');
+    }
+
+    // ================== АНАЛИТИКА АДМИНА ==================
+    function renderAdminAnalytics(container) {
+        const filterGroup = window._anaGroup || 'all';
+        const filterMonth = window._anaMonth || '2026-12';
+        const filterCoach = window._anaCoach || 'all';
+
+        container.innerHTML = `
+            <div class="section-header">
+                <h2>Общая аналитика по группам</h2>
+                <button class="btn btn-outline btn-sm" onclick="exportData()">Скачать резервную копию (JSON)</button>
+            </div>
+            <div class="filters-bar">
+                <div class="filter-item">
+                    <label>Группа</label>
+                    <select onchange="window._anaGroup=this.value; renderView('admin-analytics')">
+                        <option value="all">Все группы</option>
+                        ${db.groups.map(g => `<option value="${g.id}" ${filterGroup === g.id ? 'selected' : ''}>${g.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>Тренер</label>
+                    <select onchange="window._anaCoach=this.value; renderView('admin-analytics')">
+                        <option value="all">Все тренеры</option>
+                        ${db.coaches.map(c => `<option value="${c.id}" ${filterCoach === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>Месяц оплаты</label>
+                    <input type="month" value="${filterMonth}" onchange="window._anaMonth=this.value; renderView('admin-analytics')">
+                </div>
+            </div>
+            <div id="analytics-results"></div>
+        `;
+
+        let groups = db.groups;
+        if (filterGroup !== 'all') groups = groups.filter(g => g.id === filterGroup);
+        if (filterCoach !== 'all') groups = groups.filter(g => g.coachId === filterCoach);
+        const groupIds = groups.map(g => g.id);
+        const students = db.students.filter(s => groupIds.includes(s.groupId));
+        const att = db.attendance.filter(a => groupIds.includes(a.groupId) && a.date.startsWith(filterMonth));
+        const totalAttMarks = att.length;
+        const plusMarks = att.filter(a => a.mark === '+').length;
+        const beMarks = att.filter(a => a.mark === 'Б').length;
+        const minusMarks = att.filter(a => a.mark === '-').length;
+        const attendRate = totalAttMarks > 0 ? Math.round(((plusMarks + beMarks) / totalAttMarks) * 100) : 0;
+        const pays = db.payments.filter(p => groupIds.includes(p.groupId) && p.month === filterMonth);
+        const paidCount = pays.filter(p => p.status === 'paid').length;
+        const totalPaidSum = pays.filter(p => p.status === 'paid').reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+        document.getElementById('analytics-results').innerHTML = `
+            <div class="grid-3" style="margin-bottom: 20px;">
+                <div class="stat-box"><div class="label">Всего учеников</div><div class="value">${students.length}</div></div>
+                <div class="stat-box"><div class="label">Посещаемость за ${filterMonth} (ср. %)</div><div class="value">${attendRate}%</div><div style="font-size:12px; color:var(--muted);">+ ${plusMarks} | Б ${beMarks} | - ${minusMarks}</div></div>
+                <div class="stat-box"><div class="label">Оплата за ${filterMonth}</div><div class="value">${paidCount} / ${students.length}</div><div style="font-size:12px; color:var(--green);">Сумма: ${totalPaidSum} ₽</div></div>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom: 15px;">Сводка по группам</h3>
+                <table>
+                    <thead><tr><th>Группа</th><th>Тренер</th><th>Учеников</th><th>Посещений в ${filterMonth} (+ / Б / -)</th><th>Оплачено в ${filterMonth}</th></tr></thead>
+                    <tbody>
+                        ${groups.map(g => {
+                            const gStudents = db.students.filter(s => s.groupId === g.id);
+                            const gAtt = db.attendance.filter(a => a.groupId === g.id && a.date.startsWith(filterMonth));
+                            const gPlus = gAtt.filter(a => a.mark === '+').length;
+                            const gBe = gAtt.filter(a => a.mark === 'Б').length;
+                            const gMinus = gAtt.filter(a => a.mark === '-').length;
+                            const gPaid = db.payments.filter(p => p.groupId === g.id && p.month === filterMonth && p.status === 'paid').length;
+                            return `<tr>
+                                <td><strong>${g.name}</strong></td>
+                                <td>${getCoachName(g.coachId)}</td>
+                                <td>${gStudents.length}</td>
+                                <td><span class="status-paid">+${gPlus}</span> / <span class="status-be">Б${gBe}</span> / <span class="status-unpaid">-${gMinus}</span></td>
+                                <td>${gPaid} из ${gStudents.length}</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    // ================== ТРЕНЕРЫ ==================
+    function renderAdminCoaches(container) {
+        container.innerHTML = `
+            <div class="section-header">
+                <h2>Управление тренерами</h2>
+                <button class="btn btn-primary" onclick="modalAddCoach()">+ Добавить тренера</button>
+            </div>
+            <div class="card">
+                <table>
+                    <thead><tr><th>ФИО</th><th>Логин</th><th>Пароль</th><th>Телефон</th><th>Действия</th></tr></thead>
+                    <tbody>
+                        ${db.coaches.map(c => `<tr>
+                            <td><strong>${c.name}</strong></td>
+                            <td><code>${c.login}</code></td>
+                            <td><code>${c.password}</code></td>
+                            <td>${c.phone || '—'}</td>
+                            <td>
+                                <button class="btn btn-outline btn-sm" onclick="modalEditCoachName('${c.id}')">Изменить ФИО</button>
+                                <button class="btn btn-outline btn-sm" onclick="modalEditCoach('${c.id}')">Логин/пароль</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteCoach('${c.id}')">Удалить</button>
+                            </td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+    function modalAddCoach() {
+        openModal(`<h3>Добавить нового тренера</h3>
+            <form onsubmit="saveNewCoach(event)">
+                <div class="form-group"><label>ФИО тренера *</label><input type="text" id="new-coach-name" class="form-control" required></div>
+                <div class="form-group"><label>Телефон</label><input type="text" id="new-coach-phone" class="form-control"></div>
+                <div class="form-group"><label>Логин *</label><input type="text" id="new-coach-login" class="form-control" required></div>
+                <div class="form-group"><label>Пароль *</label><input type="text" id="new-coach-pass" class="form-control" required></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>`);
+    }
+    function saveNewCoach(e) {
+        e.preventDefault();
+        db.coaches.push({
+            id: 'c' + Date.now(),
+            name: document.getElementById('new-coach-name').value.trim(),
+            phone: document.getElementById('new-coach-phone').value.trim(),
+            login: document.getElementById('new-coach-login').value.trim(),
+            password: document.getElementById('new-coach-pass').value.trim()
+        });
+        saveDB(); closeModal(); renderView('admin-coaches');
+    }
+    function modalEditCoach(id) {
+        const c = db.coaches.find(x => x.id === id);
+        if (!c) return;
+        openModal(`<h3>Изменить доступ тренера</h3><p style="margin-bottom:15px; color:var(--muted);">${c.name}</p>
+            <form onsubmit="saveEditCoach(event, '${id}')">
+                <div class="form-group"><label>Новый логин *</label><input type="text" id="edit-coach-login" class="form-control" value="${c.login}" required></div>
+                <div class="form-group"><label>Новый пароль *</label><input type="text" id="edit-coach-pass" class="form-control" value="${c.password}" required></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Обновить</button>
+                </div>
+            </form>`);
+    }
+    function saveEditCoach(e, id) {
+        e.preventDefault();
+        const c = db.coaches.find(x => x.id === id);
+        if (c) { c.login = document.getElementById('edit-coach-login').value.trim(); c.password = document.getElementById('edit-coach-pass').value.trim(); saveDB(); }
+        closeModal(); renderView('admin-coaches');
+    }
+    function modalEditCoachName(id) {
+        const c = db.coaches.find(x => x.id === id);
+        if (!c) return;
+        openModal(`<h3>Изменить ФИО тренера</h3>
+            <form onsubmit="saveEditCoachName(event, '${id}')">
+                <div class="form-group"><label>ФИО тренера *</label><input type="text" id="edit-coach-name" class="form-control" value="${c.name}" required></div>
+                <div class="form-group"><label>Телефон</label><input type="text" id="edit-coach-phone" class="form-control" value="${c.phone || ''}"></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>`);
+    }
+    function saveEditCoachName(e, id) {
+        e.preventDefault();
+        const c = db.coaches.find(x => x.id === id);
+        if (c) {
+            c.name = document.getElementById('edit-coach-name').value.trim();
+            c.phone = document.getElementById('edit-coach-phone').value.trim();
+            saveDB();
+        }
+        closeModal(); renderView('admin-coaches');
+    }
+
+    // ================== УЧЕНИКИ И ГРУППЫ (АДМИН) ==================
+    function renderAdminStudents(container) {
+        container.innerHTML = `
+            <div class="section-header">
+                <h2>Ученики и группы</h2>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-dark" onclick="modalAddGroup(true)">+ Новая группа</button>
+                    <button class="btn btn-primary" onclick="modalAddStudent(true)">+ Новый ученик</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">Группы</h3>
+                <table>
+                    <thead><tr><th>Название</th><th>Тренер</th><th>Учеников</th><th>Даты тренировок</th><th>Действия</th></tr></thead>
+                    <tbody>
+                        ${db.groups.map(g => `<tr>
+                            <td><strong>${g.name}</strong></td>
+                            <td>${getCoachName(g.coachId)}</td>
+                            <td>${db.students.filter(s => s.groupId === g.id).length}</td>
+                            <td>${(g.scheduleDates || []).join(', ') || '—'}</td>
+                            <td><button class="btn btn-danger btn-sm" onclick="deleteGroup('${g.id}', true)">Удалить</button></td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">Все ученики</h3>
+                <table>
+                    <thead><tr><th>ФИО</th><th>Дата рождения</th><th>Пояс (кю)</th><th>Вес (кг)</th><th>Группа</th><th>Тренер</th><th>Действия</th></tr></thead>
+                    <tbody>
+                        ${db.students.map(s => {
+                            const g = db.groups.find(x => x.id === s.groupId);
+                            return `<tr>
+                                <td><strong>${s.fio}</strong> ${getExpiryBadges(s)}</td>
+                                <td>${s.birthDate}</td><td>${s.belt}</td><td>${s.weight}</td>
+                                <td>${g ? g.name : '—'}</td><td>${g ? getCoachName(g.coachId) : '—'}</td>
+                                <td>
+                                    <button class="btn btn-outline btn-sm" onclick="modalStudentProfile('${s.id}', true)">Профиль</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}', true)">Удалить</button>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+
+    function modalAddGroup(isAdmin) {
+        const coaches = isAdmin ? db.coaches : [db.coaches.find(c => c.id === currentUser.id)];
+        openModal(`<h3>Новая группа</h3>
+            <form onsubmit="saveNewGroup(event, ${isAdmin})">
+                <div class="form-group"><label>Название группы *</label><input type="text" id="new-group-name" class="form-control" required></div>
+                <div class="form-group"><label>Тренер *</label><select id="new-group-coach" class="form-control" required>${coaches.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+                <div class="form-group"><label>Даты тренировок (через запятую) *</label><input type="text" id="new-group-dates" class="form-control" required placeholder="2026-12-27, 2026-12-29"></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>`);
+    }
+    function saveNewGroup(e, isAdmin) {
+        e.preventDefault();
+        db.groups.push({
+            id: 'g' + Date.now(),
+            name: document.getElementById('new-group-name').value.trim(),
+            coachId: document.getElementById('new-group-coach').value,
+            scheduleDates: document.getElementById('new-group-dates').value.split(',').map(s => s.trim()).filter(Boolean)
+        });
+        saveDB(); closeModal(); renderView(isAdmin ? 'admin-students' : 'coach-attendance');
+    }
+
+    function modalAddStudent(isAdmin) {
+        const groups = isAdmin ? db.groups : getCoachGroups();
+        openModal(`<h3>Добавить нового ученика</h3>
+            <form onsubmit="saveNewStudent(event, ${isAdmin})">
+                <div class="form-group"><label>ФИО *</label><input type="text" id="new-st-fio" class="form-control" required></div>
+                <div class="form-group"><label>Дата рождения *</label><input type="date" id="new-st-birth" class="form-control" required></div>
+                <div class="form-group"><label>Пояс (кю) *</label><input type="text" id="new-st-belt" class="form-control" required></div>
+                <div class="form-group"><label>Вес (кг) *</label><input type="number" id="new-st-weight" class="form-control" required value="35"></div>
+                <div class="form-group"><label>Группа *</label><select id="new-st-group" class="form-control" required>${groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('')}</select></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>`);
+    }
+    function saveNewStudent(e, isAdmin) {
+        e.preventDefault();
+        db.students.push({
+            id: 's' + Date.now(),
+            fio: document.getElementById('new-st-fio').value.trim(),
+            birthDate: document.getElementById('new-st-birth').value,
+            belt: document.getElementById('new-st-belt').value.trim(),
+            weight: Number(document.getElementById('new-st-weight').value),
+            groupId: document.getElementById('new-st-group').value,
+            parentsFio: '', parentsPhone: '', address: '', docSeriesNumber: '', personalNumber: '', insuranceExpiry: '', medicalExpiry: ''
+        });
+        saveDB(); closeModal(); renderView(isAdmin ? 'admin-students' : 'coach-students');
+    }
+
+    // ================== ПРОФИЛЬ СПОРТСМЕНА ==================
+    function modalStudentProfile(studentId, isAdmin) {
+        const s = db.students.find(x => x.id === studentId);
+        if (!s) return;
+        const groups = isAdmin ? db.groups : getCoachGroups();
+        openModal(`
+            <h3>Профиль спортсмена</h3>
+            <form onsubmit="saveStudentProfile(event, '${studentId}', ${isAdmin})">
+                <div class="grid-2">
+                    <div class="form-group"><label>ФИО спортсмена *</label><input type="text" id="prof-fio" class="form-control" required value="${s.fio}"></div>
+                    <div class="form-group"><label>Дата рождения *</label><input type="date" id="prof-birth" class="form-control" required value="${s.birthDate}"></div>
+                    <div class="form-group"><label>Пояс (кю) *</label><input type="text" id="prof-belt" class="form-control" required value="${s.belt}"></div>
+                    <div class="form-group"><label>Вес (кг) *</label><input type="number" id="prof-weight" class="form-control" required value="${s.weight}"></div>
+                    <div class="form-group"><label>Группа *</label>
+                        <select id="prof-group" class="form-control" required>
+                            ${groups.map(g => `<option value="${g.id}" ${g.id === s.groupId ? 'selected' : ''}>${g.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Личный номер спортсмена</label><input type="text" id="prof-personal" class="form-control" value="${s.personalNumber || ''}"></div>
+                </div>
+                <hr style="margin:15px 0; border:none; border-top:1px solid var(--border);">
+                <div class="grid-2">
+                    <div class="form-group"><label>ФИО родителей</label><input type="text" id="prof-parents-fio" class="form-control" value="${s.parentsFio || ''}"></div>
+                    <div class="form-group"><label>Телефон родителей</label><input type="text" id="prof-parents-phone" class="form-control" value="${s.parentsPhone || ''}"></div>
+                    <div class="form-group"><label>Адрес проживания</label><input type="text" id="prof-address" class="form-control" value="${s.address || ''}"></div>
+                    <div class="form-group"><label>Серия и номер документа (удостоверение личности)</label><input type="text" id="prof-doc" class="form-control" value="${s.docSeriesNumber || ''}"></div>
+                    <div class="form-group"><label>Срок действия страхового полиса</label><input type="date" id="prof-insurance" class="form-control" value="${s.insuranceExpiry || ''}"></div>
+                    <div class="form-group"><label>Срок действия медицинского доступа</label><input type="date" id="prof-medical" class="form-control" value="${s.medicalExpiry || ''}"></div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        `);
+    }
+
+    function saveStudentProfile(e, studentId, isAdmin) {
+        e.preventDefault();
+        const s = db.students.find(x => x.id === studentId);
+        if (!s) return;
+        s.fio = document.getElementById('prof-fio').value.trim();
+        s.birthDate = document.getElementById('prof-birth').value;
+        s.belt = document.getElementById('prof-belt').value.trim();
+        s.weight = Number(document.getElementById('prof-weight').value);
+        s.groupId = document.getElementById('prof-group').value;
+        s.personalNumber = document.getElementById('prof-personal').value.trim();
+        s.parentsFio = document.getElementById('prof-parents-fio').value.trim();
+        s.parentsPhone = document.getElementById('prof-parents-phone').value.trim();
+        s.address = document.getElementById('prof-address').value.trim();
+        s.docSeriesNumber = document.getElementById('prof-doc').value.trim();
+        s.insuranceExpiry = document.getElementById('prof-insurance').value;
+        s.medicalExpiry = document.getElementById('prof-medical').value;
+        saveDB();
+        closeModal();
+        renderView(isAdmin ? 'admin-students' : 'coach-students');
+    }
+
+    // ================== ПОСЕЩАЕМОСТЬ (ТРЕНЕР) ==================
+    function renderCoachAttendance(container) {
+        const groups = getCoachGroups();
+        const selectedGroupId = window._attGroup || (groups[0] ? groups[0].id : '');
+        const group = groups.find(g => g.id === selectedGroupId) || groups[0];
+        if (!group) {
+            container.innerHTML = `<div class="section-header"><h2>Посещаемость и группы</h2><button class="btn btn-dark" onclick="modalAddGroup(false)">+ Новая группа</button></div><div class="card">У вас пока нет групп.</div>`;
+            return;
+        }
+        const dates = (group.scheduleDates || []).slice().sort();
+        const students = db.students.filter(s => s.groupId === group.id);
+        const currentMonth = window._attMonth || (new Date().toISOString().slice(0,7));
+        const months = [...new Set(dates.map(d => d.slice(0,7)))].sort().reverse();
+
+        container.innerHTML = `
+            <div class="section-header">
+                <h2>Посещаемость и группы</h2>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-dark" onclick="modalAddGroup(false)">+ Новая группа</button>
+                    <button class="btn btn-primary" onclick="modalAddStudent(false)">+ Новый ученик</button>
+                    <button class="btn btn-outline" onclick="modalDatesJournal('${group.id}')">Журнал по датам</button>
+                </div>
+            </div>
+            <div class="filters-bar">
+                <div class="filter-item">
+                    <label>Выберите группу</label>
+                    <select onchange="window._attGroup=this.value; window._attMonth=null; renderView('coach-attendance')">
+                        ${groups.map(g => `<option value="${g.id}" ${g.id === group.id ? 'selected' : ''}>${g.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>Месяц</label>
+                    <select onchange="window._attMonth=this.value; renderView('coach-attendance')">
+                        ${months.length ? months.map(m => `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>${m}</option>`).join('') : `<option value="${currentMonth}">${currentMonth}</option>`}
+                    </select>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="modalAddDate('${group.id}')">+ Добавить дату тренировки</button>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">${group.name} — Посещаемость за ${currentMonth}</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ученик</th>
+                                <th>Посещено (+)</th>
+                                <th>Болел (Б)</th>
+                                <th>Пропущено (-)</th>
+                                <th>Всего отмечено</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${students.map(s => {
+                                const recs = db.attendance.filter(a => a.studentId === s.id && a.date.startsWith(currentMonth));
+                                const plus = recs.filter(a => a.mark === '+').length;
+                                const be = recs.filter(a => a.mark === 'Б').length;
+                                const minus = recs.filter(a => a.mark === '-').length;
+                                return `<tr>
+                                    <td><strong>${s.fio}</strong> ${getExpiryBadges(s)}<br><span style="font-size:11px; color:var(--muted);">${s.belt}</span></td>
+                                    <td class="status-paid">${plus}</td>
+                                    <td class="status-be">${be}</td>
+                                    <td class="status-unpaid">${minus}</td>
+                                    <td><strong>${plus + be + minus}</strong></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm" onclick="modalStudentProfile('${s.id}', false)">Профиль</button>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}', false)">Удалить</button>
+                                    </td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function modalDatesJournal(groupId) {
+        const group = db.groups.find(g => g.id === groupId);
+        if (!group) return;
+        const dates = (group.scheduleDates || []).slice().sort();
+        const students = db.students.filter(s => s.groupId === groupId);
+
+        const html = `
+            <h3>Журнал посещаемости по датам — ${group.name}</h3>
+            ${dates.length === 0 ? '<p style="color:var(--muted);">Нет дат тренировок. Добавьте дату.</p>' : `
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>Ученик</th>${dates.map(d => `<th>${d}</th>`).join('')}</tr></thead>
+                    <tbody>
+                        ${students.map(s => `<tr>
+                            <td><strong>${s.fio}</strong> ${getExpiryBadges(s)}</td>
+                            ${dates.map(d => {
+                                const rec = db.attendance.find(a => a.studentId === s.id && a.date === d);
+                                const m = rec ? rec.mark : '';
+                                return `<td>
+                                    <button class="mark-btn plus ${m === '+' ? 'active' : ''}" onclick="setAttendance('${s.id}','${group.id}','${d}','+', true)">+</button>
+                                    <button class="mark-btn minus ${m === '-' ? 'active' : ''}" onclick="setAttendance('${s.id}','${group.id}','${d}','-', true)">-</button>
+                                    <button class="mark-btn be ${m === 'Б' ? 'active' : ''}" onclick="setAttendance('${s.id}','${group.id}','${d}','Б', true)">Б</button>
+                                </td>`;
+                            }).join('')}
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>`}
+            <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+                <button class="btn btn-primary" onclick="closeModal(); renderView('coach-attendance')">Готово</button>
+            </div>
+        `;
+        openModal(html);
+    }
+
+    function setAttendance(studentId, groupId, date, mark, inModal) {
+        let rec = db.attendance.find(a => a.studentId === studentId && a.date === date);
+        if (rec) rec.mark = mark; else db.attendance.push({ studentId, groupId, date, mark });
+        saveDB();
+        if (inModal) modalDatesJournal(groupId);
+    }
+
+    function modalAddDate(groupId) {
+        openModal(`<h3>Добавить дату тренировки</h3>
+            <form onsubmit="saveNewDate(event, '${groupId}')">
+                <div class="form-group"><label>Дата *</label><input type="date" id="new-date-val" class="form-control" required></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>`);
+    }
+    function saveNewDate(e, groupId) {
+        e.preventDefault();
+        const val = document.getElementById('new-date-val').value;
+        const g = db.groups.find(x => x.id === groupId);
+        if (g && val && !g.scheduleDates.includes(val)) { g.scheduleDates.push(val); g.scheduleDates.sort(); saveDB(); }
+        closeModal();
+        renderView('coach-attendance');
+    }
+
+    // ================== ПОСЕЩАЕМОСТЬ (ПРОСМОТР АДМИНА) ==================
+    function renderAttendanceView(container, isAdmin) {
+        const groups = db.groups;
+        const selectedGroupId = window._admAttGroup || 'all';
+        const currentMonth = window._admAttMonth || '2026-12';
+
+        let students = db.students;
+        if (selectedGroupId !== 'all') students = students.filter(s => s.groupId === selectedGroupId);
+
+        container.innerHTML = `
+            <div class="section-header"><h2>Просмотр посещаемости (Администратор)</h2></div>
+            <div class="filters-bar">
+                <div class="filter-item">
+                    <label>Группа</label>
+                    <select onchange="window._admAttGroup=this.value; renderAttendanceView(document.getElementById('main-content'), true)">
+                        <option value="all">Все группы</option>
+                        ${groups.map(g => `<option value="${g.id}" ${selectedGroupId === g.id ? 'selected' : ''}>${g.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>Месяц</label>
+                    <input type="month" value="${currentMonth}" onchange="window._admAttMonth=this.value; renderAttendanceView(document.getElementById('main-content'), true)">
+                </div>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ученик</th>
+                            <th>Группа</th>
+                            <th>Посещено (+)</th>
+                            <th>Болел (Б)</th>
+                            <th>Пропущено (-)</th>
+                            <th>Всего отмечено</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${students.map(s => {
+                            const recs = db.attendance.filter(a => a.studentId === s.id && a.date.startsWith(currentMonth));
+                            const plus = recs.filter(a => a.mark === '+').length;
+                            const be = recs.filter(a => a.mark === 'Б').length;
+                            const minus = recs.filter(a => a.mark === '-').length;
+                            return `<tr>
+                                <td><strong>${s.fio}</strong> ${getExpiryBadges(s)}</td>
+                                <td>${getGroupName(s.groupId)}</td>
+                                <td class="status-paid">${plus}</td>
+                                <td class="status-be">${be}</td>
+                                <td class="status-unpaid">${minus}</td>
+                                <td><strong>${plus + be + minus}</strong></td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+
+    // ================== ОПЛАТЫ ==================
+    function renderPaymentsView(container, isAdmin) {
+        const groups = isAdmin ? db.groups : getCoachGroups();
+        const selectedGroupId = window._payGroup || 'all';
+        const selectedMonth = window._payMonth || '2026-12';
+
+        let students = db.students;
+        if (!isAdmin) { const gIds = groups.map(g => g.id); students = students.filter(s => gIds.includes(s.groupId)); }
+        if (selectedGroupId !== 'all') students = students.filter(s => s.groupId === selectedGroupId);
+
+        container.innerHTML = `
+            <div class="section-header"><h2>Оплата членских взносов</h2></div>
+            <div class="filters-bar">
+                <div class="filter-item">
+                    <label>Месяц</label>
+                    <input type="month" value="${selectedMonth}" onchange="window._payMonth=this.value; renderView('${isAdmin ? 'admin-payments' : 'coach-payments'}')">
+                </div>
+                <div class="filter-item">
+                    <label>Группа</label>
+                    <select onchange="window._payGroup=this.value; renderView('${isAdmin ? 'admin-payments' : 'coach-payments'}')">
+                        <option value="all">Все доступные группы</option>
+                        ${groups.map(g => `<option value="${g.id}" ${selectedGroupId === g.id ? 'selected' : ''}>${g.name}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ученик</th>
+                            <th>Группа</th>
+                            <th>Месяц</th>
+                            <th>Статус</th>
+                            <th>Сумма (₽)</th>
+                            <th>Комментарий</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${students.map(s => {
+                            const pay = db.payments.find(p => p.studentId === s.id && p.month === selectedMonth);
+                            const isPaid = pay && pay.status === 'paid';
+                            const amount = pay ? pay.amount : 2500;
+                            const comment = pay && pay.comment ? pay.comment : '';
+                            return `<tr>
+                                <td><strong>${s.fio}</strong> ${getExpiryBadges(s)}</td>
+                                <td>${getGroupName(s.groupId)}</td>
+                                <td>${selectedMonth}</td>
+                                <td class="${isPaid ? 'status-paid' : 'status-unpaid'}">${isPaid ? 'ОПЛАЧЕНО' : 'НЕ ОПЛАЧЕНО'}</td>
+                                <td><strong>${amount} ₽</strong></td>
+                                <td class="comment-cell">${comment || '—'}</td>
+                                <td>
+                                    <button class="btn ${isPaid ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="togglePayment('${s.id}','${s.groupId}','${selectedMonth}', ${isAdmin})">
+                                        ${isPaid ? 'Отменить оплату' : 'Отметить оплату'}
+                                    </button>
+                                    <button class="btn btn-outline btn-sm" onclick="modalEditPayment('${s.id}','${s.groupId}','${selectedMonth}', ${isAdmin})">
+                                        Сумма / комментарий
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}', ${isAdmin})">Удалить</button>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+
+    function togglePayment(studentId, groupId, month, isAdmin) {
+        let pay = db.payments.find(p => p.studentId === studentId && p.month === month);
+        if (!pay) {
+            pay = { studentId, groupId, month, status: 'paid', amount: 2500, datePaid: new Date().toISOString().slice(0,10), comment: '' };
+            db.payments.push(pay);
+        } else {
+            pay.status = pay.status === 'paid' ? 'unpaid' : 'paid';
+            pay.datePaid = pay.status === 'paid' ? new Date().toISOString().slice(0,10) : '';
+        }
+        saveDB(); renderView(isAdmin ? 'admin-payments' : 'coach-payments');
+    }
+
+    function modalEditPayment(studentId, groupId, month, isAdmin) {
+        const student = db.students.find(s => s.id === studentId);
+        if (!student) return;
+        let pay = db.payments.find(p => p.studentId === studentId && p.month === month);
+        const currentAmount = pay ? pay.amount : 2500;
+        const currentComment = pay ? (pay.comment || '') : '';
+        const currentStatus = pay ? pay.status : 'unpaid';
+
+        openModal(`
+            <h3>Редактировать оплату</h3>
+            <p style="margin-bottom:15px; color:var(--muted);">
+                <strong>${student.fio}</strong><br>
+                Группа: ${getGroupName(student.groupId)}<br>
+                Месяц: ${month}
+            </p>
+            <form onsubmit="savePaymentEdit(event, '${studentId}','${groupId}','${month}', ${isAdmin})">
+                <div class="form-group">
+                    <label>Статус оплаты</label>
+                    <select id="edit-pay-status" class="form-control">
+                        <option value="paid" ${currentStatus === 'paid' ? 'selected' : ''}>Оплачено</option>
+                        <option value="unpaid" ${currentStatus === 'unpaid' ? 'selected' : ''}>Не оплачено</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Сумма оплаты (₽) *</label>
+                    <input type="number" id="edit-pay-amount" class="form-control" required min="0" step="50" value="${currentAmount}">
+                </div>
+                <div class="form-group">
+                    <label>Комментарий к оплате</label>
+                    <textarea id="edit-pay-comment" class="form-control" rows="3" placeholder="Например: Оплачено наличными, перевод на карту...">${currentComment}</textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        `);
+    }
+
+    function savePaymentEdit(e, studentId, groupId, month, isAdmin) {
+        e.preventDefault();
+        const status = document.getElementById('edit-pay-status').value;
+        const amount = Number(document.getElementById('edit-pay-amount').value);
+        const comment = document.getElementById('edit-pay-comment').value.trim();
+
+        let pay = db.payments.find(p => p.studentId === studentId && p.month === month);
+        if (!pay) {
+            pay = { studentId, groupId, month, status, amount, datePaid: status === 'paid' ? new Date().toISOString().slice(0,10) : '', comment };
+            db.payments.push(pay);
+        } else {
+            pay.status = status;
+            pay.amount = amount;
+            pay.comment = comment;
+            if (status === 'paid' && !pay.datePaid) pay.datePaid = new Date().toISOString().slice(0,10);
+            if (status === 'unpaid') pay.datePaid = '';
+        }
+        saveDB();
+        closeModal();
+        renderView(isAdmin ? 'admin-payments' : 'coach-payments');
+    }
+
+    // ================== УЧЕНИКИ ТРЕНЕРА ==================
+    function renderCoachStudents(container) {
+        const students = getCoachStudents();
+        container.innerHTML = `
+            <div class="section-header">
+                <h2>Мои ученики</h2>
+                <button class="btn btn-primary" onclick="modalAddStudent(false)">+ Новый ученик</button>
+            </div>
+            <div class="card">
+                <table>
+                    <thead><tr><th>ФИО</th><th>Дата рождения</th><th>Пояс (кю)</th><th>Вес (кг)</th><th>Группа</th><th>Действия</th></tr></thead>
+                    <tbody>
+                        ${students.map(s => `<tr>
+                            <td><strong>${s.fio}</strong> ${getExpiryBadges(s)}</td>
+                            <td>${s.birthDate}</td><td>${s.belt}</td><td>${s.weight}</td><td>${getGroupName(s.groupId)}</td>
+                            <td>
+                                <button class="btn btn-outline btn-sm" onclick="modalStudentProfile('${s.id}', false)">Профиль</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}', false)">Удалить</button>
+                            </td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+
+    // ================== ЗАЯВКА НА СОРЕВНОВАНИЯ ==================
+    function renderCompetition(container) {
+        const students = getCoachStudents();
+        const selectedIds = window._compSelected || students.map(s => s.id);
+
+        container.innerHTML = `
+            <div class="section-header">
+                <h2>Формирование заявки на соревнования</h2>
+                <button class="btn btn-primary no-print" onclick="window.print()">Печать / Сохранить PDF</button>
+            </div>
+            <div class="card no-print">
+                <h3 style="margin-bottom: 12px;">Выберите спортсменов</h3>
+                <div class="grid-2">
+                    ${students.map(s => {
+                        const checked = selectedIds.includes(s.id);
+                        return `<label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCompStudent('${s.id}')">
+                            <span><strong>${s.fio}</strong> ${getExpiryBadges(s)} (${s.belt}, ${s.weight} кг)</span>
+                        </label>`;
+                    }).join('')}
+                </div>
+            </div>
+            <div class="print-sheet" id="competition-print-area">
+                <h3>ЗАЯВКА НА СОРЕВНОВАНИЯ ПО КИОКУСИНКАЙ</h3>
+                <p style="font-size:13px; margin-bottom:10px;">
+                    <strong>Наименование тренера:</strong> ${currentUser.name}<br>
+                    <strong>Дата формирования заявки:</strong> ${new Date().toLocaleDateString('ru-RU')}
+                </p>
+                <table>
+                    <thead>
+                        <tr><th>№</th><th>ФИО спортсмена</th><th>Дата рождения</th><th>Пояс (кю)</th><th>Вес (кг)</th><th>Дисциплина</th><th>Тренер</th></tr>
+                    </thead>
+                    <tbody>
+                        ${students.filter(s => selectedIds.includes(s.id)).map((s, idx) => {
+                            const disc = (window._compDisc && window._compDisc[s.id]) || 'Кумите';
+                            return `<tr>
+                                <td>${idx + 1}</td><td>${s.fio}</td><td>${s.birthDate}</td><td>${s.belt}</td><td>${s.weight}</td>
+                                <td>
+                                    <span class="no-print">
+                                        <select style="border:1px solid #ccc; padding:2px;" onchange="setCompDisc('${s.id}', this.value)">
+                                            ${['Ката', 'Кумите', 'ОФП', 'Ката-группа'].map(d => `<option ${disc === d ? 'selected' : ''}>${d}</option>`).join('')}
+                                        </select>
+                                    </span>
+                                    <span class="print-only" style="display:none;">${disc}</span>
+                                </td>
+                                <td>${currentUser.name}</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+                <div style="margin-top:40px; display:flex; justify-content:space-between; font-size:14px;">
+                    <div>Тренер: ____________________ / ${currentUser.name} /</div>
+                    <div>Дата: «___» __________ 20___ г.</div>
+                </div>
+            </div>`;
+    }
+    function toggleCompStudent(id) {
+        let list = window._compSelected || getCoachStudents().map(s => s.id);
+        if (list.includes(id)) list = list.filter(x => x !== id); else list.push(id);
+        window._compSelected = list;
+        renderView('coach-competition');
+    }
+    function setCompDisc(studentId, disc) {
+        if (!window._compDisc) window._compDisc = {};
+        window._compDisc[studentId] = disc;
+        renderView('coach-competition');
+    }
+
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db, null, 2));
+        const a = document.createElement('a');
+        a.setAttribute("href", dataStr);
+        a.setAttribute("download", "kiokushin_backup_" + new Date().toISOString().slice(0,10) + ".json");
+        a.click();
+    }
+</script>
+</body>
+</html>
